@@ -1,0 +1,23 @@
+flowchart LR
+    OULAD["OULAD Raw Repository (7 CSV Tables in data/raw/)"]
+    Advisor["Academic Advisor / Faculty"]
+    Engineer["ML Engineer / System Admin"]
+    Reviewer["Reviewer / Coordinator"]
+
+    Sys(("0.0 EduPredict AI System (app.py, src/, database/)"))
+
+    OULAD -->|"7 OULAD CSV tables"| Sys
+    Engineer -->|"Preprocessing cutoff=90 & training triggers"| Sys
+    Sys -->|"5-fold CV & 2014J metrics, model artifacts & metadata"| Engineer
+
+    Advisor -->|"Day-90 student profile inputs, CSV cohort (<=5 MB), risk filters"| Sys
+    Sys -->|"Outcome predictions, risk tier, TreeSHAP explanations & PDF/CSV reports"| Advisor
+
+    Reviewer -->|"Cohort audit, model evaluation & report requests"| Sys
+    Sys -->|"EDA profiles, model comparison, confusion matrices & risk summaries"| Reviewer
+
+    classDef entity fill:#0F172A,stroke:#2563EB,color:#FFFFFF;
+    classDef proc fill:#EFF6FF,stroke:#0D9488,stroke-width:3px,color:#0F172A;
+
+    class OULAD,Advisor,Engineer,Reviewer entity;
+    class Sys proc;

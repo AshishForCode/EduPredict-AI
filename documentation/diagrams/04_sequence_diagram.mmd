@@ -1,0 +1,32 @@
+sequenceDiagram
+    autonumber
+    participant Advisor as Academic Advisor
+    participant UI as Streamlit UI (pages/predictions.py)
+    participant Engine as EduPredictEngine (src/predict.py)
+    participant XAI as EduPredictExplainer (src/explainability.py)
+    participant DB as SQLite Layer (database/db.py)
+    participant Reports as Reports Module (pages/reports.py)
+
+    Advisor->>UI: Submit 36 Day-90 features or upload CSV
+    UI->>Engine: predict_single(payload) / predict_batch(df)
+    Engine->>Engine: validate_prediction_inputs()<br/>[block IDs, leakage, bounds]
+    Engine->>Engine: preprocessor.transform()<br/>-> best_model.predict_proba()
+    Engine->>Engine: classify_academic_risk()<br/>-> Low / Medium / High Risk
+    Engine-->>UI: PredictionResult (outcome, probabilities, risk, uncertainty)
+
+    UI->>XAI: explain_single(validated_features, target_class)
+    XAI->>XAI: TreeExplainer.shap_values()<br/>+ aggregate to 36 raw features
+    XAI-->>UI: LocalSHAPExplanation (top drivers, additivity check, limitations)
+
+    UI->>DB: save_prediction(prediction, input_features, source_mode="single")
+    DB->>DB: sanitize_input_features_for_storage()<br/>[strip PII/sensitive keys]
+    DB->>DB: Parameterized INSERT INTO<br/>prediction_history (edupredict.db)
+    DB-->>UI: Returned record_id
+
+    UI-->>Advisor: Render probability gauge, risk badge, SHAP waterfall & disclaimer
+
+    opt User downloads report
+        Advisor->>UI: Click Download PDF / CSV
+        UI->>Reports: build_student_prediction_pdf(prediction, shap_summary)
+        Reports-->>Advisor: Download EduPredict_Prediction_Report.pdf / safe CSV
+    end

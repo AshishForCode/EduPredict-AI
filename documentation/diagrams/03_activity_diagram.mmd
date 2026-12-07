@@ -1,0 +1,47 @@
+flowchart TD
+    Start(["Start: User opens Student Prediction (pages/predictions.py)"])
+    Mode{"Submission Mode?"}
+    SingleForm["Fill 4-Section Day-90 Form or Load 2014J Preset"]
+    BatchCSV["Upload CSV Cohort File"]
+    CsvCheck["validate_uploaded_csv(): .csv, <= 5 MB, <= 5,000 rows, UTF-8"]
+    CsvValid{"CSV File Valid?"}
+    ValidateInputs["src/predict.py: validate_prediction_inputs() (36 features, bounds, block IDs & leakage)"]
+    InputValid{"Schema & Bounds Valid?"}
+    ErrMsg["Display Safe Validation Error (no internal paths or stack traces)"]
+    StopErr(["Stop / Prompt User Correction"])
+    Transform["Apply data/processed/preprocessor.joblib (ColumnTransformer -> 73 encoded cols)"]
+    Predict["Run models/best_model.joblib (RandomForestClassifier predict_proba)"]
+    Risk["classify_academic_risk(): P(Fail)+P(Withdrawn)<br/>-> Low (<0.35), Medium (<0.60), High (>=0.60)"]
+    Explain["src/explainability.py: explain_single() via TreeExplainer (36 raw SHAP contributions)"]
+    SanitizeDB["database/db.py: sanitize_input_features_for_storage() removes PII & sensitive fields"]
+    InsertDB["Parameterized SQL INSERT INTO prediction_history (database/edupredict.db)"]
+    RenderUI["Display Predicted Outcome, Gauge, Risk Tier, SHAP Waterfall & Disclaimer"]
+    ExportOpt{"Export Result?"}
+    ExportFiles["Generate Safe CSV (sanitize_dataframe_for_csv_export) or PDF (pages/reports.py)"]
+    Done(["End"])
+
+    Start --> Mode
+    Mode -->|"Single Student"| SingleForm --> ValidateInputs
+    Mode -->|"Batch CSV"| BatchCSV --> CsvCheck --> CsvValid
+    CsvValid -->|"No"| ErrMsg --> StopErr
+    CsvValid -->|"Yes"| ValidateInputs
+    ValidateInputs --> InputValid
+    InputValid -->|"No"| ErrMsg
+    InputValid -->|"Yes"| Transform --> Predict --> Risk
+    Risk --> Explain --> RenderUI
+    Risk --> SanitizeDB --> InsertDB --> RenderUI
+    RenderUI --> ExportOpt
+    ExportOpt -->|"Yes"| ExportFiles --> Done
+    ExportOpt -->|"No"| Done
+
+    classDef startend fill:#0F172A,stroke:#1D4ED8,color:#FFFFFF;
+    classDef action fill:#EFF6FF,stroke:#2563EB,color:#0F172A;
+    classDef ml fill:#F0FDFA,stroke:#0D9488,color:#0F172A;
+    classDef decision fill:#FEF3C7,stroke:#D97706,color:#0F172A;
+    classDef err fill:#FEE2E2,stroke:#DC2626,color:#0F172A;
+
+    class Start,Done,StopErr startend;
+    class SingleForm,BatchCSV,CsvCheck,RenderUI,ExportFiles action;
+    class ValidateInputs,Transform,Predict,Risk,Explain,SanitizeDB,InsertDB ml;
+    class Mode,CsvValid,InputValid,ExportOpt decision;
+    class ErrMsg err;

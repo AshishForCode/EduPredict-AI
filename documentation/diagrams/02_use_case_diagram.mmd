@@ -1,0 +1,49 @@
+flowchart LR
+    Advisor["Academic Advisor / Faculty"]
+    Reviewer["Reviewer / Coordinator"]
+    Engineer["ML Engineer / Admin"]
+
+    subgraph Boundary["EduPredict AI System (app.py)"]
+        UC1(["UC1: View Executive Dashboard (pages/dashboard.py)"])
+        UC2(["UC2: Explore OULAD & EDA Insights (pages/dataset_explorer.py, pages/eda.py)"])
+        UC3(["UC3: Predict Student Outcome & Risk (pages/predictions.py -> src/predict.py)"])
+        UC4(["UC4: Batch Score CSV Cohort (pages/predictions.py -> validate_uploaded_csv)"])
+        UC5(["UC5: Inspect TreeSHAP Explanations (pages/explainable_ai.py -> src/explainability.py)"])
+        UC6(["UC6: Analyze Cohort Risk & Filters (pages/risk_analysis.py)"])
+        UC7(["UC7: Inspect Model Evaluation Metrics (pages/model_performance.py)"])
+        UC8(["UC8: Export PDF, CSV & Charts (pages/reports.py)"])
+        UC9(["UC9: Persist Anonymized History (database/db.py)"])
+        UC10(["UC10: Run Preprocessing & Model Training (src/preprocessing.py, src/train.py)"])
+
+        UC3 -.->|"&lt;&lt;include&gt;&gt;"| UC5
+        UC3 -.->|"&lt;&lt;include&gt;&gt;"| UC9
+        UC4 -.->|"&lt;&lt;include&gt;&gt;"| UC9
+        UC8 -.->|"&lt;&lt;extend&gt;&gt;"| UC3
+        UC8 -.->|"&lt;&lt;include&gt;&gt;"| UC6
+    end
+
+    Advisor --- UC1
+    Advisor --- UC2
+    Advisor --- UC3
+    Advisor --- UC4
+    Advisor --- UC6
+    Advisor --- UC8
+
+    Reviewer --- UC1
+    Reviewer --- UC2
+    Reviewer --- UC5
+    Reviewer --- UC6
+    Reviewer --- UC7
+    Reviewer --- UC8
+
+    Engineer --- UC2
+    Engineer --- UC7
+    Engineer --- UC10
+
+    classDef actor fill:#0F172A,stroke:#2563EB,color:#FFFFFF;
+    classDef uc fill:#EFF6FF,stroke:#2563EB,color:#0F172A;
+    classDef ucInc fill:#F0FDFA,stroke:#0D9488,color:#0F172A;
+
+    class Advisor,Reviewer,Engineer actor;
+    class UC1,UC2,UC3,UC4,UC6,UC7,UC8,UC10 uc;
+    class UC5,UC9 ucInc;

@@ -1,0 +1,98 @@
+flowchart TB
+    subgraph Users["Application Users"]
+        U1["Academic Advisor / Faculty"]
+        U2["Reviewer / Coordinator"]
+        U3["ML Engineer / Admin"]
+    end
+
+    subgraph Presentation["Presentation Layer — Streamlit SaaS App (app.py, components/, pages/)"]
+        APP["app.py (main, render_shell, PAGE_RENDERERS)"]
+        COMP["components/ (sidebar.py, metrics.py, charts.py)"]
+        P_DASH["pages/dashboard.py (Dashboard)"]
+        P_DATA["pages/dataset_explorer.py + pages/eda.py"]
+        P_PRED["pages/predictions.py (Single Form & CSV Batch <= 5 MB)"]
+        P_RISK["pages/risk_analysis.py (Risk Segmentation & Filters)"]
+        P_PERF["pages/model_performance.py (Model Metrics & CM)"]
+        P_XAI["pages/explainable_ai.py (Global & Local SHAP)"]
+        P_REP["pages/reports.py (PDF, CSV & Chart Exports)"]
+        P_ABOUT["pages/about.py (About Project)"]
+    end
+
+    subgraph Inference["Inference, Explainability & Guardrails Layer (src/)"]
+        PRED["src/predict.py (EduPredictEngine, validate_prediction_inputs, classify_academic_risk)"]
+        CSV_SEC["CSV & Formula Sanitization (validate_uploaded_csv, sanitize_dataframe_for_csv_export)"]
+        XAI["src/explainability.py (EduPredictExplainer, TreeExplainer, LocalSHAPExplanation)"]
+    end
+
+    subgraph OfflineML["Offline Dataset & ML Training Pipeline (src/)"]
+        LOAD["src/data_loader.py (load_all_oulad_tables, OULAD_SCHEMA, check_table_relationships)"]
+        EDA["src/eda.py (run_full_eda)"]
+        FE["src/feature_engineering.py (build_feature_dataset, Day-90 cutoff, 36 features)"]
+        PREP["src/preprocessing.py (temporal_train_test_split 2014J, ColumnTransformer -> 73 cols)"]
+        TRAIN["src/train.py + src/evaluate.py (LogReg, Random Forest, GradBoost + 5-Fold CV)"]
+    end
+
+    subgraph Storage["Persistence & Artifact Storage (data/, models/, reports/, database/)"]
+        RAW[("data/raw/*.csv (7 OULAD CSVs)")]
+        PROC[("data/processed/ (train_features, test_features, preprocessor.joblib)")]
+        MODELS[("models/ (best_model.joblib, model_metadata.json)")]
+        REPORTS[("reports/ (evaluation_results.json, model_comparison.csv, shap_global_importance.csv)")]
+        SQLITE[("database/db.py + schema.sql -> database/edupredict.db")]
+    end
+
+    U1 --> APP
+    U2 --> APP
+    U3 --> LOAD
+    U3 --> TRAIN
+
+    APP --> COMP
+    APP --> P_DASH
+    APP --> P_DATA
+    APP --> P_PRED
+    APP --> P_RISK
+    APP --> P_PERF
+    APP --> P_XAI
+    APP --> P_REP
+    APP --> P_ABOUT
+
+    P_DATA --> LOAD
+    P_DATA --> EDA
+    P_DASH --> PRED
+    P_DASH --> SQLITE
+    P_PRED --> CSV_SEC
+    P_PRED --> PRED
+    P_PRED --> XAI
+    P_PRED --> SQLITE
+    P_RISK --> PRED
+    P_RISK --> SQLITE
+    P_PERF --> REPORTS
+    P_PERF --> MODELS
+    P_XAI --> XAI
+    P_REP --> SQLITE
+    P_REP --> REPORTS
+
+    PRED --> PROC
+    PRED --> MODELS
+    XAI --> MODELS
+    XAI --> PROC
+
+    RAW --> LOAD
+    LOAD --> EDA
+    LOAD --> FE
+    FE --> PREP
+    PREP --> PROC
+    PROC --> TRAIN
+    TRAIN --> MODELS
+    TRAIN --> REPORTS
+    MODELS --> SQLITE
+    PROC --> SQLITE
+
+    classDef ui fill:#EFF6FF,stroke:#2563EB,color:#0F172A;
+    classDef ml fill:#F0FDFA,stroke:#0D9488,color:#0F172A;
+    classDef store fill:#F8FAFC,stroke:#475569,color:#0F172A;
+    classDef actor fill:#0F172A,stroke:#1D4ED8,color:#FFFFFF;
+
+    class U1,U2,U3 actor;
+    class APP,COMP,P_DASH,P_DATA,P_PRED,P_RISK,P_PERF,P_XAI,P_REP,P_ABOUT ui;
+    class PRED,CSV_SEC,XAI,LOAD,EDA,FE,PREP,TRAIN ml;
+    class RAW,PROC,MODELS,REPORTS,SQLITE store;

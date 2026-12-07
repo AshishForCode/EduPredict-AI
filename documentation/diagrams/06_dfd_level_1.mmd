@@ -1,0 +1,57 @@
+flowchart TB
+    OULAD["OULAD Raw Files"]
+    Engineer["ML Engineer / Admin"]
+    Advisor["Academic Advisor / Faculty"]
+    Reviewer["Reviewer / Coordinator"]
+
+    P1(("1.0 Load, Validate & Explore OULAD (src/data_loader.py, src/eda.py)"))
+    P2(("2.0 Engineer Day-90 Features & Split (src/feature_engineering.py, src/preprocessing.py)"))
+    P3(("3.0 Train & Evaluate Classifiers (src/train.py, src/evaluate.py)"))
+    P4(("4.0 Predict Outcome & Classify Risk (src/predict.py)"))
+    P5(("5.0 Compute SHAP Explanations (src/explainability.py)"))
+    P6(("6.0 Cohort Risk Analysis & Reports (pages/risk_analysis.py, pages/reports.py)"))
+
+    D1[("D1: data/raw/ (7 OULAD CSVs)")]
+    D2[("D2: data/processed/ (train/test_features.csv, preprocessor.joblib)")]
+    D3[("D3: models/ & reports/ (best_model.joblib, model_metadata.json, evaluation_results.json)")]
+    D4[("D4: database/edupredict.db (prediction_history, model_registry, dataset_registry)")]
+
+    OULAD -->|"7 CSVs"| D1
+    D1 -->|"Validated DataFrames"| P1
+    P1 -->|"Schema profiles & EDA charts"| Reviewer
+    P1 -->|"Joined OULAD tables"| P2
+    Engineer -->|"cutoff_day=90 config"| P2
+    P2 -->|"21,333 train & 11,260 2014J test + preprocessor"| D2
+    P2 -->|"Dataset metadata"| D4
+
+    Engineer -->|"Run training pipeline"| P3
+    D2 -->|"Preprocessed splits"| P3
+    P3 -->|"3 trained models + best_model.joblib + metrics"| D3
+    P3 -->|"Model registry sync"| D4
+
+    Advisor -->|"36 Day-90 inputs or CSV <= 5 MB"| P4
+    D2 -->|"preprocessor.joblib"| P4
+    D3 -->|"best_model.joblib"| P4
+    P4 -->|"PredictionResult + risk tier"| Advisor
+    P4 -->|"PII-stripped prediction log"| D4
+    P4 -->|"Validated feature vector"| P5
+
+    D2 -->|"Training background sample"| P5
+    D3 -->|"best_model.joblib + shap_global_importance.csv"| P5
+    P5 -->|"Local & global SHAP attributions"| Advisor
+    P5 -->|"Local SHAP summary"| P6
+
+    D2 -->|"2014J test cohort"| P6
+    D3 -->|"Evaluation metrics & charts"| P6
+    D4 -->|"Filtered prediction history"| P6
+    Advisor -->|"Course/outcome/risk filter & export request"| P6
+    P6 -->|"PDF reports, safe CSVs & analytical PNGs"| Advisor
+    P6 -->|"Risk & model evaluation reports"| Reviewer
+
+    classDef entity fill:#0F172A,stroke:#2563EB,color:#FFFFFF;
+    classDef proc fill:#EFF6FF,stroke:#2563EB,color:#0F172A;
+    classDef store fill:#F0FDFA,stroke:#0D9488,color:#0F172A;
+
+    class OULAD,Engineer,Advisor,Reviewer entity;
+    class P1,P2,P3,P4,P5,P6 proc;
+    class D1,D2,D3,D4 store;

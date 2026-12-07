@@ -1,0 +1,4 @@
+model_name,accuracy,balanced_accuracy,macro_f1,weighted_f1,precision_macro,precision_weighted,recall_macro,recall_weighted,test_samples,cv_accuracy_mean,cv_accuracy_std,cv_balanced_accuracy_mean,cv_balanced_accuracy_std,cv_macro_f1_mean,cv_macro_f1_std,cv_weighted_f1_mean
+Random Forest,0.6005,0.5857,0.5717,0.616,0.5799,0.6526,0.5857,0.6005,11260,0.6292,0.0039,0.6036,0.0039,0.5941,0.0047,0.6295
+Gradient Boosting,0.5762,0.5943,0.5555,0.5944,0.5644,0.6489,0.5943,0.5762,11260,0.6056,0.0059,0.6229,0.0079,0.5845,0.0062,0.6137
+Logistic Regression,0.5662,0.5882,0.5427,0.5835,0.5522,0.639,0.5882,0.5662,11260,0.5818,0.0091,0.6119,0.0063,0.5639,0.0077,0.5914

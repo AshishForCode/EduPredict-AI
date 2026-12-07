@@ -1,0 +1,233 @@
+{
+  "best_model": "Random Forest",
+  "selection_rationale": "Selected 'Random Forest' based on primary imbalance-aware criteria (Macro F1 = 0.5717, Balanced Accuracy = 0.5857, Weighted F1 = 0.6160, Accuracy = 0.6005) evaluated on the held-out 2014J chronological test cohort.",
+  "target_classes": [
+    "Distinction",
+    "Pass",
+    "Fail",
+    "Withdrawn"
+  ],
+  "cross_validation": {
+    "Logistic Regression": {
+      "cv_accuracy_mean": 0.5818,
+      "cv_accuracy_std": 0.0091,
+      "cv_balanced_accuracy_mean": 0.6119,
+      "cv_balanced_accuracy_std": 0.0063,
+      "cv_macro_f1_mean": 0.5639,
+      "cv_macro_f1_std": 0.0077,
+      "cv_weighted_f1_mean": 0.5914
+    },
+    "Random Forest": {
+      "cv_accuracy_mean": 0.6292,
+      "cv_accuracy_std": 0.0039,
+      "cv_balanced_accuracy_mean": 0.6036,
+      "cv_balanced_accuracy_std": 0.0039,
+      "cv_macro_f1_mean": 0.5941,
+      "cv_macro_f1_std": 0.0047,
+      "cv_weighted_f1_mean": 0.6295
+    },
+    "Gradient Boosting": {
+      "cv_accuracy_mean": 0.6056,
+      "cv_accuracy_std": 0.0059,
+      "cv_balanced_accuracy_mean": 0.6229,
+      "cv_balanced_accuracy_std": 0.0079,
+      "cv_macro_f1_mean": 0.5845,
+      "cv_macro_f1_std": 0.0062,
+      "cv_weighted_f1_mean": 0.6137
+    }
+  },
+  "test_evaluations": [
+    {
+      "model_name": "Logistic Regression",
+      "accuracy": 0.5662,
+      "balanced_accuracy": 0.5882,
+      "macro_f1": 0.5427,
+      "weighted_f1": 0.5835,
+      "precision_macro": 0.5522,
+      "precision_weighted": 0.639,
+      "recall_macro": 0.5882,
+      "recall_weighted": 0.5662,
+      "test_samples": 11260,
+      "confusion_matrix": [
+        [
+          858,
+          215,
+          84,
+          7
+        ],
+        [
+          1268,
+          2070,
+          869,
+          86
+        ],
+        [
+          176,
+          512,
+          952,
+          337
+        ],
+        [
+          225,
+          342,
+          764,
+          2495
+        ]
+      ],
+      "per_class_report": {
+        "Distinction": {
+          "precision": 0.3395,
+          "recall": 0.7371,
+          "f1_score": 0.4649,
+          "support": 1164
+        },
+        "Pass": {
+          "precision": 0.6594,
+          "recall": 0.4822,
+          "f1_score": 0.5571,
+          "support": 4293
+        },
+        "Fail": {
+          "precision": 0.3567,
+          "recall": 0.4815,
+          "f1_score": 0.4098,
+          "support": 1977
+        },
+        "Withdrawn": {
+          "precision": 0.853,
+          "recall": 0.6521,
+          "f1_score": 0.7391,
+          "support": 3826
+        }
+      }
+    },
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.6005,
+      "balanced_accuracy": 0.5857,
+      "macro_f1": 0.5717,
+      "weighted_f1": 0.616,
+      "precision_macro": 0.5799,
+      "precision_weighted": 0.6526,
+      "recall_macro": 0.5857,
+      "recall_weighted": 0.6005,
+      "test_samples": 11260,
+      "confusion_matrix": [
+        [
+          695,
+          389,
+          78,
+          2
+        ],
+        [
+          715,
+          2707,
+          841,
+          30
+        ],
+        [
+          59,
+          638,
+          969,
+          311
+        ],
+        [
+          73,
+          414,
+          948,
+          2391
+        ]
+      ],
+      "per_class_report": {
+        "Distinction": {
+          "precision": 0.4507,
+          "recall": 0.5971,
+          "f1_score": 0.5137,
+          "support": 1164
+        },
+        "Pass": {
+          "precision": 0.6526,
+          "recall": 0.6306,
+          "f1_score": 0.6414,
+          "support": 4293
+        },
+        "Fail": {
+          "precision": 0.3417,
+          "recall": 0.4901,
+          "f1_score": 0.4027,
+          "support": 1977
+        },
+        "Withdrawn": {
+          "precision": 0.8745,
+          "recall": 0.6249,
+          "f1_score": 0.729,
+          "support": 3826
+        }
+      }
+    },
+    {
+      "model_name": "Gradient Boosting",
+      "accuracy": 0.5762,
+      "balanced_accuracy": 0.5943,
+      "macro_f1": 0.5555,
+      "weighted_f1": 0.5944,
+      "precision_macro": 0.5644,
+      "precision_weighted": 0.6489,
+      "recall_macro": 0.5943,
+      "recall_weighted": 0.5762,
+      "test_samples": 11260,
+      "confusion_matrix": [
+        [
+          826,
+          233,
+          101,
+          4
+        ],
+        [
+          1107,
+          2193,
+          926,
+          67
+        ],
+        [
+          113,
+          529,
+          1023,
+          312
+        ],
+        [
+          128,
+          314,
+          938,
+          2446
+        ]
+      ],
+      "per_class_report": {
+        "Distinction": {
+          "precision": 0.3799,
+          "recall": 0.7096,
+          "f1_score": 0.4949,
+          "support": 1164
+        },
+        "Pass": {
+          "precision": 0.6708,
+          "recall": 0.5108,
+          "f1_score": 0.58,
+          "support": 4293
+        },
+        "Fail": {
+          "precision": 0.3424,
+          "recall": 0.5175,
+          "f1_score": 0.4121,
+          "support": 1977
+        },
+        "Withdrawn": {
+          "precision": 0.8646,
+          "recall": 0.6393,
+          "f1_score": 0.7351,
+          "support": 3826
+        }
+      }
+    }
+  ]
+}

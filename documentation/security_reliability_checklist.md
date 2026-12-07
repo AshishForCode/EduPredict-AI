@@ -1,0 +1,21 @@
+# EduPredict AI — Security, Reliability & Data Quality Validation Checklist
+
+| # | Audit Area | Control / Verification Applied | Status | Source Reference |
+| --- | --- | --- | --- | --- |
+| 1 | **Input Validation** | Strict 36-feature schema, numeric coercion, `np.inf` rejection, lower/upper bounds (`0–100` scores, non-negative clicks/credits), cross-field score & VLE consistency checks, and explicit rejection of identifiers/leakage columns. | Verified | `src/predict.py`, `pages/predictions.py` |
+| 2 | **CSV Upload Validation** | Validates `.csv` extension, UTF-8 decoding, CSV parser integrity, non-empty data rows, schema compliance, and rejects student IDs/leakage columns via `validate_uploaded_csv` + `validate_prediction_inputs`. | Fixed & Verified | `pages/predictions.py` |
+| 3 | **File Size Restrictions** | Enforces upload cap of `5.0 MB` (`MAX_UPLOAD_SIZE_MB`) and `5,000` rows (`MAX_UPLOAD_ROWS`) per uploaded CSV batch to prevent memory exhaustion. | Fixed & Verified | `pages/predictions.py` |
+| 4 | **Unsafe File Handling** | OULAD loader restricts table names to the `OULAD_SCHEMA` allowlist (preventing path traversal); no `eval`/`exec`/`os.system`/`subprocess(..., shell=True)`; exported CSV strings neutralized against spreadsheet formula injection (`=`, `+`, `@`, `-`, `\t`, `\r`). | Fixed & Verified | `src/data_loader.py`, `src/predict.py` |
+| 5 | **SQL Injection Prevention** | 100% parameterized SQLite queries (`?` placeholders) across inserts, multi-criteria filtering, single-ID deletes, and registry upserts; verified with SQL-injection test payloads. | Verified | `database/db.py` |
+| 6 | **Error Message Exposure** | Unexpected internal errors and DB/artifact exceptions are logged server-side via `logging` without exposing raw local filesystem paths to UI users; validation errors remain clear and actionable. | Fixed & Verified | `pages/predictions.py`, `pages/risk_analysis.py`, `pages/reports.py`, `src/predict.py` |
+| 7 | **Sensitive Data Storage** | `sanitize_input_features_for_storage()` strips identifiers (`id_student`, `id_assessment`, `id_site`, `code_presentation`) and sensitive demographics/PII (`gender`, `region`, `imd_band`, `age_band`, `disability`, `student_name`, `email`, `phone`, `dob`, `ssn`, `address`) prior to SQLite insertion; no student records written to logs. | Verified | `database/db.py` |
+| 8 | **Dependency Versions** | Upper/lower compatible bounds defined in `requirements.txt`; `pip check` verified zero broken or conflicting dependencies. | Fixed & Verified | `requirements.txt` |
+| 9 | **Model Loading Reliability** | `load_prediction_artifacts()` catches `FileNotFoundError`, `OSError`, `EOFError`, `pickle.UnpicklingError`, and `json.JSONDecodeError`, and caches engine cleanly via `@st.cache_resource`. | Fixed & Verified | `src/predict.py`, `pages/*.py` |
+| 10 | **Missing Dataset Handling** | Missing `data/raw/` or `data/processed/` files return structured diagnostics and render empty/guidance states cleanly across Dashboard, Dataset Explorer, Risk Analysis, Explainable AI, and Reports. | Verified | `src/data_loader.py`, `pages/*.py` |
+| 11 | **Invalid Model Artifact Handling** | Validates that loaded preprocessors implement `.transform()` / `.get_feature_names_out()` and classifiers implement `.predict()` / `.predict_proba()`, raising `ModelArtifactError` cleanly on corrupt or invalid `.joblib` objects. | Fixed & Verified | `src/predict.py`, `pages/*.py` |
+| 12 | **Streamlit Session State** | Added `pred_form_version` key counter on `Student Prediction` form so `Load Sample Profile` and `Reset Form` trigger clean widget state re-initialization (`st.rerun()`); added empty-slice guards in `Explainable AI`. | Fixed & Verified | `pages/predictions.py`, `pages/explainable_ai.py` |
+
+## Additional Security Guarantees Checked
+- **No hardcoded secrets:** Scanned `app.py`, `config.py`, `src/`, `pages/`, `components/`, `database/` — zero API keys, passwords, or tokens present.
+- **No arbitrary code execution:** Zero `eval()`, `exec()`, `os.system()`, or `subprocess(..., shell=True)` calls; `joblib.load()` only loads trusted local artifacts from `models/` and `data/processed/`, never uploaded user files.
+- **No sensitive records in logs:** Python `logging` records only exception traces for internal errors, never student input feature payloads.

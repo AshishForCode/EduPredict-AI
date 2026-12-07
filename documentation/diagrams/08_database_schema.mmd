@@ -1,0 +1,35 @@
+erDiagram
+    PREDICTION_HISTORY {
+        INTEGER id PK "AUTOINCREMENT"
+        TEXT prediction_timestamp "NOT NULL UTC ISO-8601 [IDX]"
+        TEXT input_features "NOT NULL JSON PII-stripped"
+        TEXT predicted_outcome "NOT NULL Distinction/Pass/Fail/Withdrawn [IDX]"
+        TEXT risk_category "NOT NULL Low/Medium/High Risk [IDX]"
+        TEXT class_probabilities "NOT NULL JSON"
+        TEXT model_version "NOT NULL"
+        TEXT source_mode "NOT NULL DEFAULT single"
+        TEXT code_module "NULLABLE AAA-GGG"
+        REAL unfavorable_probability "NOT NULL DEFAULT 0.0"
+        REAL confidence_score "NOT NULL DEFAULT 0.0"
+        TEXT uncertainty_level "NOT NULL DEFAULT Unknown"
+    }
+
+    MODEL_REGISTRY {
+        INTEGER id PK "AUTOINCREMENT"
+        TEXT model_name UK "NOT NULL UNIQUE(model_name, model_version)"
+        TEXT model_version UK "NOT NULL UNIQUE(model_name, model_version)"
+        TEXT training_date "NOT NULL UTC ISO-8601"
+        TEXT evaluation_metrics "NOT NULL JSON"
+        TEXT selected_status "NOT NULL DEFAULT candidate (selected/candidate)"
+    }
+
+    DATASET_REGISTRY {
+        INTEGER id PK "AUTOINCREMENT"
+        TEXT dataset_name UK "NOT NULL UNIQUE(dataset_name, dataset_version)"
+        TEXT dataset_version UK "NOT NULL UNIQUE(dataset_name, dataset_version)"
+        TEXT upload_date "NOT NULL UTC ISO-8601"
+        INTEGER record_count "NOT NULL"
+    }
+
+    DATASET_REGISTRY }o..o{ MODEL_REGISTRY : "sync_registries_from_artifacts() in database/db.py"
+    MODEL_REGISTRY }o..o{ PREDICTION_HISTORY : "logical reference via model_version"

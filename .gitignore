@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables & secrets
+.env
+.env.local
+.streamlit/secrets.toml
+
+# Data, models & local database artifacts (keep folder placeholders)
+data/raw/*.csv
+data/raw/*.zip
+data/processed/*.csv
+data/processed/*.joblib
+data/processed/*.json
+data/processed/*.parquet
+data/external/*
+!data/external/.gitkeep
+models/*.joblib
+models/*.pkl
+models/*.json
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# Logs, Office lock files & OS files
+*.log
+~$*.docx
+~$*.pptx
+.DS_Store
+Thumbs.db
+desktop.ini

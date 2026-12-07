@@ -1,0 +1,103 @@
+erDiagram
+    COURSES {
+        TEXT code_module PK
+        TEXT code_presentation PK
+        INTEGER module_presentation_length
+    }
+
+    STUDENT_INFO {
+        TEXT code_module PK,FK
+        TEXT code_presentation PK,FK
+        INTEGER id_student PK
+        TEXT gender
+        TEXT region
+        TEXT highest_education
+        TEXT imd_band
+        TEXT age_band
+        INTEGER num_of_prev_attempts
+        INTEGER studied_credits
+        TEXT disability
+        TEXT final_result "Target class"
+    }
+
+    STUDENT_REGISTRATION {
+        TEXT code_module PK,FK
+        TEXT code_presentation PK,FK
+        INTEGER id_student PK,FK
+        REAL date_registration
+        REAL date_unregistration "Leakage excluded"
+    }
+
+    ASSESSMENTS {
+        INTEGER id_assessment PK
+        TEXT code_module FK
+        TEXT code_presentation FK
+        TEXT assessment_type
+        REAL date
+        REAL weight
+    }
+
+    STUDENT_ASSESSMENT {
+        INTEGER id_assessment PK,FK
+        INTEGER id_student PK,FK
+        REAL date_submitted "Filtered <= Day 90"
+        INTEGER is_banked
+        REAL score
+    }
+
+    VLE {
+        INTEGER id_site PK
+        TEXT code_module PK,FK
+        TEXT code_presentation PK,FK
+        TEXT activity_type
+        REAL week_from
+        REAL week_to
+    }
+
+    STUDENT_VLE {
+        TEXT code_module FK
+        TEXT code_presentation FK
+        INTEGER id_student FK
+        INTEGER id_site FK
+        INTEGER date "Filtered <= Day 90"
+        INTEGER sum_click
+    }
+
+    DATASET_REGISTRY {
+        INTEGER id PK
+        TEXT dataset_name UK
+        TEXT dataset_version UK
+        TEXT upload_date
+        INTEGER record_count
+    }
+
+    MODEL_REGISTRY {
+        INTEGER id PK
+        TEXT model_name UK
+        TEXT model_version UK
+        TEXT training_date
+        TEXT evaluation_metrics "JSON metrics"
+        TEXT selected_status
+    }
+
+    PREDICTION_HISTORY {
+        INTEGER id PK
+        TEXT prediction_timestamp
+        TEXT input_features "JSON PII-stripped"
+        TEXT predicted_outcome
+        TEXT risk_category
+        TEXT class_probabilities "JSON 4 classes"
+        TEXT model_version
+        TEXT code_module
+    }
+
+    COURSES ||--o{ STUDENT_INFO : "enrolls (code_module, code_presentation)"
+    COURSES ||--o{ ASSESSMENTS : "schedules (code_module, code_presentation)"
+    COURSES ||--o{ VLE : "hosts (code_module, code_presentation)"
+    STUDENT_INFO ||--o| STUDENT_REGISTRATION : "registers (module, pres, id_student)"
+    STUDENT_INFO ||--o{ STUDENT_ASSESSMENT : "submits (id_student)"
+    ASSESSMENTS ||--o{ STUDENT_ASSESSMENT : "receives (id_assessment)"
+    STUDENT_INFO ||--o{ STUDENT_VLE : "interacts (module, pres, id_student)"
+    VLE ||--o{ STUDENT_VLE : "tracks (id_site, module, pres)"
+    DATASET_REGISTRY ||--o{ MODEL_REGISTRY : "trains (Day-90 processed splits)"
+    MODEL_REGISTRY ||--o{ PREDICTION_HISTORY : "generates (model_version)"
