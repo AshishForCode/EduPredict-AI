@@ -1,6 +1,7 @@
 """Unit and integration tests for src/data_loader.py and Dataset Explorer."""
 
 from pathlib import Path
+import zipfile
 
 import pandas as pd
 import pytest
@@ -11,6 +12,7 @@ from src.data_loader import (
     DatasetValidationError,
     check_table_relationships,
     discover_oulad_files,
+    ensure_oulad_raw_from_archive,
     get_column_info,
     get_duplicate_summary,
     get_missing_values_summary,
@@ -167,3 +169,19 @@ def test_profiling_and_orphan_relationship_detection() -> None:
     ].iloc[0]
     assert row["status"] == "Orphan Keys Found"
     assert row["unmatched_child_keys"] == 1
+
+
+def test_ensure_oulad_raw_from_archive_extracts_safely(tmp_path: Path) -> None:
+    """Verify bundled zip archive extracts expected CSVs and ignores unsafe entries."""
+    zip_path = tmp_path / "oulad.zip"
+    raw_dir = tmp_path / "raw"
+    with zipfile.ZipFile(zip_path, "w") as zf:
+        zf.writestr("courses.csv", "code_module,code_presentation,module_presentation_length\nAAA,2013J,268\n")
+        zf.writestr("../../evil.csv", "malicious")
+        zf.writestr("unexpected.txt", "ignored")
+
+    extracted = ensure_oulad_raw_from_archive(raw_dir=raw_dir, archive_path=zip_path)
+    assert extracted is True
+    assert (raw_dir / "courses.csv").is_file()
+    assert not (tmp_path / "evil.csv").exists()
+    assert not (raw_dir / "unexpected.txt").exists()

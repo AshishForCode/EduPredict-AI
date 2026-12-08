@@ -1,0 +1,44 @@
+{
+  "cutoff_day": 90,
+  "split_strategy": "Temporal cohort split by code_presentation",
+  "train_presentations": [
+    "2013B",
+    "2013J",
+    "2014B"
+  ],
+  "test_presentations": [
+    "2014J"
+  ],
+  "train_rows": 21333,
+  "test_rows": 11260,
+  "raw_feature_count": 36,
+  "preprocessed_feature_count": 73,
+  "target_mapping": {
+    "Distinction": 0,
+    "Pass": 1,
+    "Fail": 2,
+    "Withdrawn": 3
+  },
+  "excluded_identifiers": [
+    "id_student",
+    "id_assessment",
+    "id_site",
+    "code_presentation"
+  ],
+  "excluded_leakage_columns": [
+    "final_result",
+    "date_unregistration"
+  ],
+  "train_class_distribution": {
+    "Pass": 8068,
+    "Withdrawn": 6330,
+    "Fail": 5075,
+    "Distinction": 1860
+  },
+  "test_class_distribution": {
+    "Pass": 4293,
+    "Withdrawn": 3826,
+    "Fail": 1977,
+    "Distinction": 1164
+  }
+}

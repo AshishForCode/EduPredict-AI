@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Sequence
+import zipfile
 
 import pandas as pd
 
@@ -140,6 +141,42 @@ def _resolve_table_name(table_name: str) -> str:
     return table_name[:-4] if table_name.lower().endswith(".csv") else table_name
 
 
+def ensure_oulad_raw_from_archive(
+    raw_dir: Path | str = APP_CONFIG.paths.raw_data_dir,
+    archive_path: Path | str | None = None,
+) -> bool:
+    """Extract OULAD CSVs from bundled ``data/external/oulad.zip`` if missing.
+
+    Uses strict path-traversal checks so zip extraction stays confined to ``raw_dir``.
+    Returns True if extraction ran, False if files were already present or archive absent.
+    """
+    target_dir = Path(raw_dir)
+    zip_file = Path(archive_path) if archive_path else (APP_CONFIG.paths.external_data_dir / "oulad.zip")
+    if not zip_file.is_file():
+        return False
+
+    missing = [name for name in OULAD_SCHEMA if not (target_dir / f"{name}.csv").is_file()]
+    if not missing:
+        return False
+
+    target_dir.mkdir(parents=True, exist_ok=True)
+    resolved_target = target_dir.resolve()
+    with zipfile.ZipFile(zip_file, "r") as zf:
+        for member in zf.infolist():
+            if member.is_dir():
+                continue
+            member_name = Path(member.filename).name
+            if not member_name or member_name not in {f"{k}.csv" for k in OULAD_SCHEMA} | {"OULAD.names"}:
+                continue
+            dest = (target_dir / member_name).resolve()
+            if resolved_target not in dest.parents and dest != resolved_target:
+                continue
+            if not dest.is_file():
+                with zf.open(member, "r") as src, dest.open("wb") as dst:
+                    dst.write(src.read())
+    return True
+
+
 def discover_oulad_files(
     data_dir: Path | str = APP_CONFIG.paths.raw_data_dir,
 ) -> dict[str, Path]:
@@ -152,6 +189,11 @@ def discover_oulad_files(
         Mapping of table name to existing CSV file path.
     """
     directory = Path(data_dir)
+    try:
+        if directory.resolve() == APP_CONFIG.paths.raw_data_dir.resolve():
+            ensure_oulad_raw_from_archive(raw_dir=directory)
+    except OSError:
+        pass
     discovered: dict[str, Path] = {}
     if not directory.exists() or not directory.is_dir():
         return discovered

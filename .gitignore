@@ -40,18 +40,19 @@ htmlcov/
 .env.local
 .streamlit/secrets.toml
 
-# Data, models & local database artifacts (keep folder placeholders)
+# Data, models & local database artifacts
+# Raw CSVs (studentVle.csv is 432 MB > GitHub 100 MB limit) are auto-extracted at
+# boot from tracked data/external/oulad.zip (44.6 MB). Processed splits & trained
+# models (< 67 MB each) are tracked so cloud deployments run with full data.
 data/raw/*.csv
 data/raw/*.zip
-data/processed/*.csv
-data/processed/*.joblib
-data/processed/*.json
 data/processed/*.parquet
 data/external/*
 !data/external/.gitkeep
-models/*.joblib
+!data/external/oulad.zip
 models/*.pkl
-models/*.json
+# Avoid duplicating identical 66.3 MB Random Forest artifact; restored from best_model.joblib
+models/random_forest.joblib
 database/*.db
 database/*.sqlite
 database/*.sqlite3

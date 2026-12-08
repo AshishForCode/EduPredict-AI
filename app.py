@@ -1,5 +1,7 @@
 """Streamlit entry point for EduPredict AI."""
 
+import json
+import shutil
 from typing import Callable
 
 import streamlit as st
@@ -8,6 +10,7 @@ from components.metrics import inject_saas_theme
 from components.sidebar import render_sidebar
 from config import APP_CONFIG
 from database.db import DatabaseError, init_db, sync_registries_from_artifacts
+from src.data_loader import ensure_oulad_raw_from_archive
 from pages import (
     about,
     dashboard,
@@ -31,6 +34,23 @@ PAGE_RENDERERS: dict[str, Callable[[], None]] = {
 }
 
 
+def ensure_deployment_artifacts() -> None:
+    """Hydrate raw OULAD CSVs from bundled archive and restore model aliases on boot."""
+    ensure_oulad_raw_from_archive()
+
+    models_dir = APP_CONFIG.paths.models_dir
+    best_path = models_dir / "best_model.joblib"
+    rf_path = models_dir / "random_forest.joblib"
+    meta_path = models_dir / "model_metadata.json"
+    if best_path.is_file() and not rf_path.is_file() and meta_path.is_file():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if meta.get("best_model", {}).get("display_name") == "Random Forest":
+                shutil.copy2(best_path, rf_path)
+        except Exception:
+            pass
+
+
 def render_shell() -> None:
     """Apply SaaS theme, render dark navy sidebar, and dispatch active page."""
     inject_saas_theme()
@@ -46,6 +66,7 @@ def render_shell() -> None:
 def main() -> None:
     """Configure Streamlit, initialize storage, and run EduPredict AI."""
     APP_CONFIG.ensure_directories()
+    ensure_deployment_artifacts()
     st.set_page_config(
         page_title=APP_CONFIG.app_name,
         page_icon=APP_CONFIG.page_icon,
